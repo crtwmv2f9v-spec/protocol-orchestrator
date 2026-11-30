@@ -1,0 +1,170 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Stage5JudgeVerdict",
+  "description": "Structured Stage 5 Cold-Start VETO Judge verdict for protocol-orchestrator (usable directly as schema= in Antigravity run_workflow agent()).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "verdict",
+    "round",
+    "max_veto_cycles",
+    "mechanical_audit_passed",
+    "critical_count",
+    "minor_count",
+    "dimensions",
+    "defects",
+    "escalate_to_stage_2"
+  ],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["PASS", "CONDITIONAL_REVISE", "REJECT"],
+      "description": "Final verdict. PASS requires mechanical_audit_passed == true, critical_count == 0, and minor_count <= 2. Reaching max_veto_cycles without PASS forces REJECT with escalate_to_stage_2 == true."
+    },
+    "round": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "1-indexed Stage 5 review round number."
+    },
+    "max_veto_cycles": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 2,
+      "description": "Hard convergence cap on Stage 5 revision rounds (default: 2)."
+    },
+    "mechanical_audit_passed": {
+      "type": "boolean",
+      "description": "True only if gate_guard.py verify-lock, gate_guard.py audit-stage --stage 4, and any executed sci_audit.py checks all returned zero CRITICAL findings."
+    },
+    "critical_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total number of CRITICAL defects across mechanical checks and all four judge dimensions."
+    },
+    "minor_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total number of MINOR defects across mechanical checks and all four judge dimensions."
+    },
+    "dimensions": {
+      "type": "object",
+      "description": "Evaluation outcomes across the four mandatory VETO audit dimensions.",
+      "additionalProperties": false,
+      "required": [
+        "d1_hallucination",
+        "d2_dual_artifacts",
+        "d3_contract_compliance",
+        "d4_bench_feasibility"
+      ],
+      "properties": {
+        "d1_hallucination": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "summary"],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["PASS", "FAIL"]
+            },
+            "summary": {
+              "type": "string",
+              "description": "Audit of evidence grounding, [VERIFIED: EV-xxx] locator validity, zero unresolved [LITERATURE-NEEDED] tags, and absence of fake precision."
+            }
+          }
+        },
+        "d2_dual_artifacts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "summary"],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["PASS", "FAIL"]
+            },
+            "summary": {
+              "type": "string",
+              "description": "Audit of experimental controls, anti-artifact redlines, zero Do-Not-Do blacklist leaks, and scientific/hygiene audit compliance."
+            }
+          }
+        },
+        "d3_contract_compliance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "summary"],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["PASS", "FAIL"]
+            },
+            "summary": {
+              "type": "string",
+              "description": "Audit of strict adherence to frozen 02_boundary_contract.md hard constraints, quantitative Go/No-Go acceptance criteria, and 01_risk_ledger.md mitigations."
+            }
+          }
+        },
+        "d4_bench_feasibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "summary"],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["PASS", "FAIL"]
+            },
+            "summary": {
+              "type": "string",
+              "description": "Audit of bench-level executability, reagent/instrument realism, schedule/volume arithmetic, and clarity of Pilot Go/No-Go gates."
+            }
+          }
+        }
+      }
+    },
+    "defects": {
+      "type": "array",
+      "description": "Itemized list of all CRITICAL and MINOR defects found during Stage 5 review.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "defect_id",
+          "dimension",
+          "severity",
+          "location",
+          "conflict",
+          "minimal_fix"
+        ],
+        "properties": {
+          "defect_id": {
+            "type": "string",
+            "description": "Stable defect identifier (e.g., DEF-001)."
+          },
+          "dimension": {
+            "type": "string",
+            "description": "Target dimension key (d1_hallucination, d2_dual_artifacts, d3_contract_compliance, d4_bench_feasibility, or mechanical_audit)."
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["CRITICAL", "MINOR"],
+            "description": "CRITICAL unconditionally vetoes PASS; minor_count > 2 also vetoes PASS."
+          },
+          "location": {
+            "type": "string",
+            "description": "Exact artifact and section/line/table reference (e.g., 04_candidate_protocol.md §3.2)."
+          },
+          "conflict": {
+            "type": "string",
+            "description": "Specific violation of 02_boundary_contract.md, 01_risk_ledger.md, 04_evidence_manifest.md, or deterministic audit rules."
+          },
+          "minimal_fix": {
+            "type": "string",
+            "description": "Smallest surgical remediation needed without expanding contract scope."
+          }
+        }
+      }
+    },
+    "escalate_to_stage_2": {
+      "type": "boolean",
+      "description": "True when verdict is REJECT (max_veto_cycles exhausted without PASS or fundamental contract infeasibility), mandating re-entry at Stage 2 (/proto-grill)."
+    }
+  }
+}

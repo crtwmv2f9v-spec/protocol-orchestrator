@@ -1,0 +1,11 @@
+{
+  "name": "protocol-orchestrator",
+  "displayName": "Protocol Orchestrator",
+  "version": "1.0.0",
+  "description": "Explicit opt-in 5-stage, 4-gate scientific experimental protocol design and cold-start VETO verification suite with deterministic contract locking and anti-artifact audits.",
+  "suggestedPrompts": [
+    "Run /proto-run to orchestrate a new scientific experimental protocol from risk red-teaming through cold-start VETO audit",
+    "Run /proto-stress and /proto-grill to challenge my experimental premise and freeze a SHA-256 boundary contract",
+    "Run /proto-judge to run deterministic gate checks and a cold-start VETO verdict on my candidate protocol"
+  ]
+}
